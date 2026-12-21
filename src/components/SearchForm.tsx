@@ -8,35 +8,37 @@ import type { Station } from "@/lib/data/stations";
 import { CLASS_NAMES, type ClassCode } from "@/lib/data/trains";
 import { addDays, formatDateLong, todayIST } from "@/lib/dates";
 import { saveRecentSearch, searchUrl } from "@/lib/recent-searches";
-
-const BOOKING_WINDOW_DAYS = 60;
-
-const QUOTAS = [
-  { code: "GN", name: "General" },
-  { code: "TQ", name: "Tatkal" },
-  { code: "LD", name: "Ladies" },
-  { code: "SS", name: "Senior Citizen" },
-];
+import { BOOKING_WINDOW_DAYS, QUOTAS } from "@/lib/booking-options";
 
 const CLASS_CODES = Object.keys(CLASS_NAMES) as ClassCode[];
 
 const selectClass =
   "h-12 w-full appearance-none rounded-lg border border-slate-300 bg-white pr-10 pl-4 text-base text-slate-900 outline-none focus:border-navy-900 focus:ring-1 focus:ring-navy-900";
 
-export function SearchForm() {
+/** Values to start the form with, e.g. the current search on the results page. */
+export type SearchFormInitial = {
+  from?: Station;
+  to?: Station;
+  date?: string;
+  cls?: ClassCode | "";
+  quota?: string;
+  flexible?: boolean;
+};
+
+export function SearchForm({ initial = {} }: { initial?: SearchFormInitial }) {
   const router = useRouter();
 
-  const [from, setFrom] = useState<Station | null>(null);
-  const [to, setTo] = useState<Station | null>(null);
-  const [cls, setCls] = useState<ClassCode | "">(""); // "" = all classes
-  const [quota, setQuota] = useState("GN");
-  const [flexible, setFlexible] = useState(false);
+  const [from, setFrom] = useState<Station | null>(initial.from ?? null);
+  const [to, setTo] = useState<Station | null>(initial.to ?? null);
+  const [cls, setCls] = useState<ClassCode | "">(initial.cls ?? ""); // "" = all classes
+  const [quota, setQuota] = useState(initial.quota ?? "GN");
+  const [flexible, setFlexible] = useState(initial.flexible ?? false);
   const [error, setError] = useState("");
 
   // "Today" can't be worked out while the page is being pre-built on the server (it would be
   // frozen at build time), so the date starts empty and is filled in once the page is in the browser.
   const [today, setToday] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(initial.date ?? "");
   useEffect(() => {
     const t = todayIST();
     startTransition(() => {

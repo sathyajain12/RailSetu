@@ -1,5 +1,6 @@
 import type { ClassCode } from "./data/trains";
 import { daysBetween, todayIST } from "./dates";
+import { BOOKING_WINDOW_DAYS } from "./booking-options";
 
 // Simulated seat availability. Not random: the same train + date + class always gives the
 // same answer on a given day, and dates further away have more seats (like the real thing).
@@ -11,8 +12,6 @@ export type Availability = {
   count: number; // seats available, RAC number or waitlist number (0 for REGRET)
 };
 
-/** Bookings open this many days before the journey. */
-const BOOKING_WINDOW_DAYS = 60;
 
 /**
  * Turns any text into a whole number from 0 to 4,294,967,295.
