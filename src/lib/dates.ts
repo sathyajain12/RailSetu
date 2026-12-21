@@ -45,6 +45,13 @@ const displayFormat = new Intl.DateTimeFormat("en-IN", {
   timeZone: "UTC",
 });
 
+/** daysBetween("2026-12-21", "2026-12-28") → 7. Negative if `to` is before `from`. */
+export function daysBetween(from: string, to: string): number {
+  // TODO: subtract the two dates' milliseconds (getTime()) and divide by the ms in one day
+  const diffMs = toDate(to).getTime() - toDate(from).getTime();
+    return Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000);
+}
+
 /** "2026-12-28" → "Mon, 28 Dec" */
 export function formatDate(iso: string): string {
   return displayFormat.format(toDate(iso));
