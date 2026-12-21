@@ -49,3 +49,18 @@ const displayFormat = new Intl.DateTimeFormat("en-IN", {
 export function formatDate(iso: string): string {
   return displayFormat.format(toDate(iso));
 }
+
+// ---------- Time helpers ----------
+
+/** "08:32" → 512 (minutes since midnight) */
+export function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+/** 317 → "5h 17m" */
+export function formatDuration(mins: number): string {
+  const hours = Math.floor(mins / 60);
+  const rest = mins % 60;
+  return `${hours}h ${rest}m`;
+}
