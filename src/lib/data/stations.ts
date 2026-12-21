@@ -7,6 +7,8 @@ export type Station = {
 
 export const STATIONS: Station[] = [
   { code: "NDLS", name: "New Delhi", city: "Delhi", state: "Delhi" },
+  { code: "NZM", name: "Hazrat Nizamuddin", city: "Delhi", state: "Delhi" },
+  { code: "DLI", name: "Delhi Jn", city: "Delhi", state: "Delhi" },
   { code: "MMCT", name: "Mumbai Central", city: "Mumbai", state: "Maharashtra" },
   { code: "CSMT", name: "Chhatrapati Shivaji Maharaj Terminus", city: "Mumbai", state: "Maharashtra" },
   { code: "HWH", name: "Howrah Jn", city: "Kolkata", state: "West Bengal" },
@@ -71,3 +73,10 @@ export function searchStations(query: string, limit = 8): Station[] {
     .slice(0, limit)
     .map((r) => r.s);
 }
+/** Look up one station by its code ("NDLS" → New Delhi), or undefined if there isn't one. */
+export function getStation(code: string): Station | undefined {
+  return STATIONS.find((s) => s.code === code);
+}
+
+/** Shown in the station dropdown before the user types anything. */
+export const POPULAR_STATION_CODES = ["NDLS", "MMCT", "HWH", "MAS", "SBC", "HYB"];

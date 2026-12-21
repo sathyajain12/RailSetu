@@ -57,6 +57,11 @@ export function formatDate(iso: string): string {
   return displayFormat.format(toDate(iso));
 }
 
+/** "2027-01-10" → "Sun, 10 Jan 2027" (used where the year matters, like the date picker) */
+export function formatDateLong(iso: string): string {
+  return `${formatDate(iso)} ${iso.slice(0, 4)}`;
+}
+
 // ---------- Time helpers ----------
 
 /** "08:32" → 512 (minutes since midnight) */

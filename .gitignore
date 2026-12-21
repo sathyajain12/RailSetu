@@ -43,3 +43,6 @@ next-env.d.ts
 # os / editor
 Thumbs.db
 .vscode/
+
+# original design files (the site uses the copies in public/ and src/app/)
+/Images/
