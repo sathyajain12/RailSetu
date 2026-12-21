@@ -1,0 +1,51 @@
+import type { Weekday } from "./data/trains";
+
+// Dates travel around the app as plain "YYYY-MM-DD" strings (like the URL's ?date=2026-12-28).
+// Inside these helpers we turn them into Date objects at UTC midnight and only ever use the
+// UTC methods (getUTCDay, getUTCDate, ...). That way the result never depends on the timezone of
+// the computer running the code: a laptop in India, a Vercel server in UTC, or a visitor abroad.
+
+const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000; // India is UTC + 5h 30m
+
+/** "2026-12-28" → Date at 2026-12-28 00:00 UTC */
+export function toDate(iso: string): Date {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)); // JS months start at 0
+}
+
+/** Date → "2026-12-28" (read from its UTC parts) */
+export function toISO(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** addDays("2026-12-30", 3) → "2027-01-02". n can be negative. */
+export function addDays(iso: string, n: number): string {
+  const date = toDate(iso);
+  date.setUTCDate(date.getUTCDate() + n); // rolls over months and years automatically
+  return toISO(date);
+}
+
+/** weekday("2026-12-28") → 1 (Monday). 0 = Sunday … 6 = Saturday, matching Train.runsOn. */
+export function weekday(iso: string): Weekday {
+  return toDate(iso).getUTCDay() as Weekday;
+}
+
+/** Today's date in India, even when the code runs on a UTC server. */
+export function todayIST(): string {
+  return toISO(new Date(Date.now() + IST_OFFSET_MS));
+}
+
+const displayFormat = new Intl.DateTimeFormat("en-IN", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** "2026-12-28" → "Mon, 28 Dec" */
+export function formatDate(iso: string): string {
+  return displayFormat.format(toDate(iso));
+}
