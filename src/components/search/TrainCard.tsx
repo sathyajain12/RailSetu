@@ -2,46 +2,12 @@ import Link from "next/link";
 import { getStation } from "@/lib/data/stations";
 import { CLASS_NAMES, type ClassCode } from "@/lib/data/trains";
 import { daysBetween, formatDate, formatDuration } from "@/lib/dates";
-import type { Availability } from "@/lib/availability";
+import { describeAvailability } from "@/lib/availability";
 import type { ClassOption, ResultRow } from "@/lib/results";
+import { DAY_LETTERS, STATUS_COLOR, STATUS_HINT, TYPE_BADGE } from "../train-styles";
 
-const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"]; // 0 = Sunday, like Train.runsOn
-
-/** Plain language instead of codes: "WL 23" → "Waitlist 23" (a ground rule of the design). */
-function statusText(a: Availability) {
-  switch (a.status) {
-    case "AVL":
-      return `${a.count} available`;
-    case "RAC":
-      return `RAC ${a.count}`;
-    case "WL":
-      return `Waitlist ${a.count}`;
-    case "REGRET":
-      return "No seats";
-  }
-}
-
-const STATUS_COLOR: Record<Availability["status"], string> = {
-  AVL: "text-green-700",
-  RAC: "text-amber-700",
-  WL: "text-orange-700",
-  REGRET: "text-slate-500",
-};
-
-const STATUS_HINT: Record<Availability["status"], string> = {
-  AVL: "Confirmed seat",
-  RAC: "Reservation Against Cancellation: you can board and share a berth until one frees up",
-  WL: "Waitlisted: you get a seat only if others cancel",
-  REGRET: "Fully booked, including the waitlist",
-};
-
-const TYPE_BADGE: Record<string, string> = {
-  Rajdhani: "bg-red-50 text-red-800",
-  Shatabdi: "bg-sky-50 text-sky-800",
-  "Vande Bharat": "bg-navy-50 text-navy-800",
-  Superfast: "bg-slate-100 text-slate-700",
-  Express: "bg-slate-100 text-slate-700",
-};
+// Plain language instead of codes: "WL 23" → "Waitlist 23" (a ground rule of the design).
+const statusText = describeAvailability;
 
 type Props = {
   row: ResultRow;
@@ -61,7 +27,10 @@ export function TrainCard({ row, from, to, selectedClass }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id={titleId} className="text-lg font-semibold text-navy-900">
-            <Link href={`/train/${train.number}`} className="hover:underline">
+            <Link
+              href={`/train/${train.number}?${new URLSearchParams({ from, to, date: row.departDate })}`}
+              className="hover:underline"
+            >
               {train.number} · {train.name}
             </Link>
           </h2>

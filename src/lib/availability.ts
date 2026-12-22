@@ -50,3 +50,17 @@ export function formatAvailability(a: Availability): string {
   
   return a.status === "REGRET" ? "REGRET" : `${a.status} ${a.count}`;
 }
+
+/** Plain words for travellers: "WL 23" → "Waitlist 23", "AVL 42" → "42 available". */
+export function describeAvailability(a: Availability): string {
+  switch (a.status) {
+    case "AVL":
+      return `${a.count} available`;
+    case "RAC":
+      return `RAC ${a.count}`;
+    case "WL":
+      return `Waitlist ${a.count}`;
+    case "REGRET":
+      return "No seats";
+  }
+}
