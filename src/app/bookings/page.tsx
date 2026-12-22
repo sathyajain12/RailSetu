@@ -43,6 +43,11 @@ async function Bookings() {
     .select("pnr, train_number, from_station, to_station, journey_date, class, status, total_fare")
     .order("journey_date", { ascending: false });
 
+  // Total refunded per booking (a booking can have several partial cancellations).
+  const { data: refunds } = await supabase.from("refunds").select("pnr, amount");
+  const refunded = new Map<string, number>();
+  for (const r of refunds ?? []) refunded.set(r.pnr, (refunded.get(r.pnr) ?? 0) + r.amount);
+
   if (bookings && bookings.length > 0) {
     return (
       <ul className="mt-6 space-y-3">
@@ -68,6 +73,9 @@ async function Bookings() {
                     {STATUS_LABEL[b.status] ?? b.status}
                   </span>
                   <p className="mt-2 text-sm font-medium text-slate-900">₹{b.total_fare.toLocaleString("en-IN")}</p>
+                  {refunded.has(b.pnr) && (
+                    <p className="text-xs text-emerald-700">₹{refunded.get(b.pnr)!.toLocaleString("en-IN")} refunded</p>
+                  )}
                 </div>
               </Link>
             </li>

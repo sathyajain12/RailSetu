@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getStation } from "@/lib/data/stations";
 import { CLASS_NAMES, TRAINS, getTrain, type Train } from "@/lib/data/trains";
-import { daysBetween, formatDateLong, formatDuration, toDate, toISO, todayIST, toMinutes } from "@/lib/dates";
+import { daysBetween, formatDateLong, formatDuration, hoursUntilDeparture, toDate, toISO, todayIST, toMinutes } from "@/lib/dates";
 import { BOOKING_WINDOW_DAYS } from "@/lib/booking-options";
 import { findTrains } from "@/lib/search";
 import { searchUrl } from "@/lib/recent-searches";
@@ -138,9 +138,15 @@ async function TrainBodyForTrip({ train, searchParams }: { train: Train; searchP
     const ahead = daysBetween(today, date);
     if (ahead < 0 || ahead > BOOKING_WINDOW_DAYS) {
       trip.note = `${formatDateLong(date)} is outside the booking window, so availability isn't shown.`;
-    } else if (!findTrains(from, to, date).some((j) => j.train.number === train.number)) {
-      trip.note = `This train doesn't leave ${getStation(from)?.name} on ${formatDateLong(date)}.`;
     } else {
+      const journey = findTrains(from, to, date).find((j) => j.train.number === train.number);
+      if (!journey) {
+        trip.note = `This train doesn't leave ${getStation(from)?.name} on ${formatDateLong(date)}.`;
+      } else if (hoursUntilDeparture(journey.departDate, journey.departTime) <= 0) {
+        trip.note = `Today's train left ${getStation(from)?.name} at ${journey.departTime}, so it can't be booked.`;
+      }
+    }
+    if (!trip.note) {
       trip.date = date;
       trip.today = today;
     }

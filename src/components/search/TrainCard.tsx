@@ -37,6 +37,11 @@ export function TrainCard({ row, from, to, selectedClass }: Props) {
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${TYPE_BADGE[train.type]}`}>
             {train.type}
           </span>
+          {row.departed && (
+            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+              Left at {row.departTime}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1 text-xs" aria-label="Runs on">
           <span className="mr-1 text-slate-500">Runs</span>
@@ -94,6 +99,7 @@ export function TrainCard({ row, from, to, selectedClass }: Props) {
             <ClassTile
               option={option}
               highlighted={option.cls === selectedClass}
+              departed={row.departed}
               href={`/book/${train.number}?${new URLSearchParams({
                 from,
                 to,
@@ -111,14 +117,17 @@ export function TrainCard({ row, from, to, selectedClass }: Props) {
 function ClassTile({
   option,
   highlighted,
+  departed,
   href,
 }: {
   option: ClassOption;
   highlighted: boolean;
+  departed: boolean;
   href: string;
 }) {
   const { cls, availability, fare } = option;
   const soldOut = availability.status === "REGRET";
+  const status = departed ? "Departed" : statusText(availability);
 
   const body = (
     <>
@@ -128,10 +137,10 @@ function ClassTile({
       </div>
       <div className="text-xs text-slate-500">{CLASS_NAMES[cls]}</div>
       <div
-        className={`mt-2 text-sm font-medium ${STATUS_COLOR[availability.status]}`}
-        title={STATUS_HINT[availability.status]}
+        className={`mt-2 text-sm font-medium ${departed ? "text-slate-500" : STATUS_COLOR[availability.status]}`}
+        title={departed ? "This train has already left" : STATUS_HINT[availability.status]}
       >
-        {statusText(availability)}
+        {status}
       </div>
     </>
   );
@@ -140,7 +149,7 @@ function ClassTile({
     highlighted ? "border-navy-900 ring-1 ring-navy-900" : "border-slate-200"
   }`;
 
-  if (soldOut) {
+  if (soldOut || departed) {
     return (
       <div className={`${base} bg-slate-50 opacity-70`} aria-disabled>
         {body}
@@ -151,7 +160,7 @@ function ClassTile({
     <Link
       href={href}
       className={`${base} bg-white hover:border-navy-900 hover:bg-navy-50`}
-      aria-label={`Book ${CLASS_NAMES[cls]}, ${statusText(availability)}, ₹${fare.total}`}
+      aria-label={`Book ${CLASS_NAMES[cls]}, ${status}, ₹${fare.total}`}
     >
       {body}
     </Link>

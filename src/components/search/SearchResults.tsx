@@ -78,10 +78,12 @@ export function SearchResults({ rows, from, to, selectedClass }: Props) {
     .filter(
       (r) =>
         !availableOnly ||
-        r.options.some(
+        // A train that has already left has no seats to offer.
+        (!r.departed &&
+          r.options.some(
           (o) =>
             o.availability.status === "AVL" && (classes.length === 0 || classes.includes(o.cls)),
-        ),
+          )),
     )
     .sort((a, b) => {
       switch (sort) {

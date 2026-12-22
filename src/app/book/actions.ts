@@ -63,7 +63,7 @@ export async function createBooking(req: TripRequest, passengersInput: unknown):
 
     if (!error) pnr = candidate;
     else if (error.code !== DUPLICATE_KEY) {
-      console.error("create_booking failed:", error);
+      console.error("create_booking failed:", error.code, error.message, error.details, error.hint);
       return { error: "We couldn't save your booking. Nothing was charged. Please try again." };
     }
   }

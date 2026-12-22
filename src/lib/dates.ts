@@ -76,3 +76,22 @@ export function formatDuration(mins: number): string {
   const rest = mins % 60;
   return `${hours}h ${rest}m`;
 }
+
+/** The India date of a database timestamp: "2026-12-22T19:10:00+00:00" → "2026-12-23" (00:40 IST). */
+export function istDateOf(timestamp: string): string {
+  return toISO(new Date(Date.parse(timestamp) + (5 * 60 + 30) * 60_000));
+}
+
+/**
+ * Hours from `now` until the train leaves your boarding station, in India time.
+ * hoursUntilDeparture("2026-12-28", "16:55") → 24 when it's 16:55 on the 27th in India.
+ * Negative once the train has left.
+ */
+export function hoursUntilDeparture(departDate: string, departTime: string, now: Date = new Date()): number {
+  const [y, m, d] = departDate.split("-").map(Number);
+  const [hh, mm] = departTime.split(":").map(Number);
+  // Date.UTC reads the numbers as UTC time. The timetable is India time (UTC + 5:30),
+  // so subtract 5h30m to get the real moment the train leaves.
+  const departs = Date.UTC(y, m - 1, d, hh, mm) - (5 * 60 + 30) * 60_000;
+  return (departs - now.getTime()) / 3_600_000; // 3,600,000 ms in an hour
+}

@@ -5,7 +5,7 @@
 import { getAvailability, type Availability } from "./availability";
 import { BOOKING_WINDOW_DAYS, isQuotaCode, type QuotaCode } from "./booking-options";
 import { CLASS_NAMES, getTrain, type ClassCode } from "./data/trains";
-import { daysBetween, toDate, toISO } from "./dates";
+import { daysBetween, hoursUntilDeparture, toDate, toISO } from "./dates";
 import { getFare, type Fare } from "./fares";
 import { findTrains, type Journey } from "./search";
 
@@ -21,7 +21,7 @@ export type Trip = {
 };
 
 /** A checked trip, or a plain-language reason it can't be booked. */
-export function checkTrip(req: TripRequest, today: string): { ok: true; trip: Trip } | { ok: false; message: string } {
+export function checkTrip(req: TripRequest, today: string, now: Date = new Date()): { ok: true; trip: Trip } | { ok: false; message: string } {
   const train = getTrain(req.trainNumber);
   if (!train) return { ok: false, message: "We couldn't find that train." };
 
@@ -41,6 +41,10 @@ export function checkTrip(req: TripRequest, today: string): { ok: true; trip: Tr
     (j) => j.train.number === train.number,
   );
   if (!journey) return { ok: false, message: `Train ${train.number} doesn't run between these stations on this date.` };
+  // Today's date isn't enough: today's train may already have gone.
+  if (hoursUntilDeparture(journey.departDate, journey.departTime, now) <= 0) {
+    return { ok: false, message: `This train left at ${journey.departTime} today. Pick a later train or another date.` };
+  }
 
   const cls = req.cls.toUpperCase();
   if (!(cls in CLASS_NAMES) || !train.classes.includes(cls as ClassCode)) {
