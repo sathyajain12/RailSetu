@@ -1,4 +1,3 @@
-import { io } from "next/cache";
 import { createClient } from "./server";
 import { isSupabaseConfigured } from "./env";
 
@@ -18,11 +17,7 @@ export type CurrentUser = {
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!isSupabaseConfigured) return null;
 
-  // getClaims() reads the clock (to check the login hasn't expired). With this project's
-  // `cacheComponents`, reading the time while a page is built ahead of time is an error;
-  // io() says "work this out per visit instead".
-  await io();
-
+  // createClient() also makes this run per visit (see the io() note in server.ts).
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data) return null;

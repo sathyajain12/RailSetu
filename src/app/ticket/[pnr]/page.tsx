@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PrintButton } from "@/components/book/PrintButton";
 import { TripSummary } from "@/components/book/TripSummary";
-import { BERTH_NAMES, type BerthType } from "@/lib/allocation";
+import { bookingStatusStyle, PassengerStatus } from "@/components/book/status";
 import type { ClassCode } from "@/lib/data/trains";
 import { formatPnr, normalizePnr } from "@/lib/pnr";
 import { findTrains } from "@/lib/search";
@@ -13,13 +13,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/supabase/user";
 
 export const metadata: Metadata = { title: "Your ticket · RailSetu" };
-
-const BOOKING_STATUS = {
-  CONFIRMED: { label: "Confirmed", className: "bg-emerald-50 text-emerald-700" },
-  RAC: { label: "RAC", className: "bg-amber-50 text-amber-700" },
-  WAITLIST: { label: "Waitlisted", className: "bg-orange-50 text-orange-700" },
-  CANCELLED: { label: "Cancelled", className: "bg-slate-100 text-slate-600" },
-} as const;
 
 const GENDER_NAMES: Record<string, string> = { M: "Male", F: "Female", T: "Transgender" };
 
@@ -51,12 +44,15 @@ async function Ticket({ params, searchParams }: PageProps<"/ticket/[pnr]">) {
     .from("booking_passengers")
     .select("name, age, gender, coach, seat, berth, status")
     .eq("pnr", pnr)
+    // In the order they were entered. (Bookings made before `seq` existed have none, so
+    // they come last, sorted by id.)
+    .order("seq", { ascending: true, nullsFirst: false })
     .order("id");
 
   const journey = findTrains(booking.from_station, booking.to_station, booking.journey_date).find(
     (j) => j.train.number === booking.train_number,
   );
-  const status = BOOKING_STATUS[booking.status as keyof typeof BOOKING_STATUS] ?? BOOKING_STATUS.CONFIRMED;
+  const status = bookingStatusStyle(booking.status);
 
   return (
     <>
@@ -138,26 +134,5 @@ async function Ticket({ params, searchParams }: PageProps<"/ticket/[pnr]">) {
         </Link>
       </div>
     </>
-  );
-}
-
-function PassengerStatus({ status, coach, seat, berth }: { status: string; coach: string | null; seat: number | null; berth: string | null }) {
-  if (status === "CNF" && coach) {
-    return (
-      <div className="text-right">
-        <p className="font-semibold text-emerald-700">Confirmed</p>
-        <p className="text-sm text-slate-700">
-          Coach {coach} · Seat {seat}
-          {berth && ` · ${BERTH_NAMES[berth as BerthType] ?? berth}`}
-        </p>
-      </div>
-    );
-  }
-  const isRac = status.startsWith("RAC");
-  return (
-    <div className="text-right">
-      <p className={`font-semibold ${isRac ? "text-amber-700" : "text-orange-700"}`}>{isRac ? "RAC" : "Waitlisted"}</p>
-      <p className="text-sm text-slate-700">{status}</p>
-    </div>
   );
 }
