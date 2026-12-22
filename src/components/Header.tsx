@@ -7,7 +7,7 @@ import { NavLinks, NavLinksStatic } from "./NavLinks";
 
 export function Header() {
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-slate-200 bg-white print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 px-6 py-2">
         <Link href="/" className="shrink-0 py-3">
           {/*
