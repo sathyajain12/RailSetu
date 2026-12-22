@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getCurrentUser } from "@/lib/supabase/user";
+import { AccountMenu } from "./AccountMenu";
 import { NavLinks, NavLinksStatic } from "./NavLinks";
 
 export function Header() {
@@ -32,13 +34,30 @@ export function Header() {
           <NavLinks />
         </Suspense>
 
-        <Link
-          href="/login"
-          className="rounded-lg bg-navy-900 px-6 py-3 text-sm font-medium text-white hover:bg-navy-800"
-        >
-          Log in
-        </Link>
+        {/*
+          Who's logged in comes from this visitor's cookie, so it's worked out per visit inside
+          <Suspense>. Until it arrives, the plain "Log in" button shows.
+        */}
+        <Suspense fallback={<LoginButton />}>
+          <Account />
+        </Suspense>
       </div>
     </header>
+  );
+}
+
+async function Account() {
+  const user = await getCurrentUser();
+  return user ? <AccountMenu name={user.name} email={user.email} /> : <LoginButton />;
+}
+
+function LoginButton() {
+  return (
+    <Link
+      href="/login"
+      className="rounded-lg bg-navy-900 px-6 py-3 text-sm font-medium text-white hover:bg-navy-800"
+    >
+      Log in
+    </Link>
   );
 }

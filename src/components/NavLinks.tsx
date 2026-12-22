@@ -12,7 +12,8 @@ const LINKS = [
 ];
 
 function isActive(pathname: string, match: string[]) {
-  return match.some((m) => (m === "/" ? pathname === "/" : pathname.startsWith(m)));
+  // A whole path segment must match: "/book" covers "/book/12951" but not "/bookings".
+  return match.some((m) => (m === "/" ? pathname === "/" : pathname === m || pathname.startsWith(`${m}/`)));
 }
 
 function Links({ pathname }: { pathname: string | null }) {
